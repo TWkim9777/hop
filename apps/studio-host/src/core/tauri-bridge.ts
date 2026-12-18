@@ -102,6 +102,7 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
   private sourceFormat: DocumentFormat = 'hwp';
   private revision = 0;
   private dirty = false;
+  private hasSavedSafeCopy = false;
   private documentOperationPending = false;
 
   async openDocumentFromDialog(): Promise<DesktopLoadPayload | null> {
@@ -197,6 +198,11 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     if (!this.sourcePath) {
       return this.saveDocumentAs();
     }
+    // 연 파일을 처음 저장할 때는 원본을 덮어쓰지 않고 '_수정.hwp'로 저장
+    if (!this.hasSavedSafeCopy) {
+      const safePath = await this.resolveSafeEditPath(this.sourcePath);
+      return this.saveHwpThroughStaging(docId, safePath);
+    }
     if (this.sourceFormat === 'hwpx') {
       throw new Error(t('hop.save.hwpxInPlace'));
     }
@@ -231,7 +237,9 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     this.ensureDocumentLoaded();
     const targetPath = await this.selectSavePath(this.suggestedPdfName(), t('hop.save.filterPdf'), ['pdf']);
     if (!targetPath) return null;
-    const finalPath = this.withExtension(targetPath, 'pdf');
+    const rawPdfPath = this.withExtension(targetPath, 'pdf');
+    // 같은 이름의 PDF가 이미 있으면 덮어쓰지 않고 _2, _3 ... 부여
+    const finalPath = await this.resolveSafePdfPath(rawPdfPath);
     const stagedPath = await this.invoke<string>('prepare_staged_hwp_pdf_export', {
       targetPath: finalPath,
     });
@@ -311,8 +319,40 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     });
   }
 
-  // A password or native dialog can stay open while Finder/menu events arrive.
-  // Keep each document transaction exclusive; internal safety saves share its lock.
+  private async fileExists(path: string): Promise<boolean> {
+    try {
+      await stat(path);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async resolveSafeEditPath(originalPath: string): Promise<string> {
+    const stem = originalPath.replace(/\.(hwp|hwpx)$/i, '').replace(/_수정\d*$/, '');
+    const firstCandidate = `${stem}_수정.hwp`;
+    if (!(await this.fileExists(firstCandidate))) {
+      return firstCandidate;
+    }
+    let index = 2;
+    while (await this.fileExists(`${stem}_수정${index}.hwp`)) {
+      index += 1;
+    }
+    return `${stem}_수정${index}.hwp`;
+  }
+
+  private async resolveSafePdfPath(targetPdfPath: string): Promise<string> {
+    if (!(await this.fileExists(targetPdfPath))) {
+      return targetPdfPath;
+    }
+    const stem = targetPdfPath.replace(/\.pdf$/i, '');
+    let index = 2;
+    while (await this.fileExists(`${stem}_${index}.pdf`)) {
+      index += 1;
+    }
+    return `${stem}_${index}.pdf`;
+  }
+
   private async withDocumentOperation<T>(operation: () => Promise<T>): Promise<T> {
     if (this.documentOperationPending) {
       throw new Error(t('hop.save.busy'));
@@ -363,6 +403,7 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     this.docId = null;
     this.sourcePath = null;
     this.dirty = false;
+    this.hasSavedSafeCopy = false;
     this.updateDocumentTitle();
   }
 
@@ -563,6 +604,7 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     this.sourceFormat = sourceFormat;
     this.revision = result.revision;
     this.dirty = result.dirty;
+    this.hasSavedSafeCopy = false;
     this.fileName = result.fileName;
     this.updateDocumentTitle();
   }
@@ -573,6 +615,7 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     this.sourceFormat = result.format;
     this.revision = result.revision;
     this.dirty = result.dirty;
+    this.hasSavedSafeCopy = true;
     if (this.sourcePath) {
       this.fileName = this.sourcePath.split(/[\\/]/).pop() || this.fileName;
     }
@@ -591,8 +634,8 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
 
   private updateDocumentTitle(): void {
     const title = this.docId
-      ? `${this.dirty ? '• ' : ''}${this.fileName || t('hop.window.untitled')} - HOP`
-      : 'HOP';
+      ? `${this.dirty ? '* ' : ''}${this.fileName || t('hop.window.untitled')} - HOP-K`
+      : 'HOP-K';
     document.title = title;
     void getCurrentWindow().setTitle(title).catch(() => {
       console.warn('[TauriBridge] native window title update failed');
