@@ -1,0 +1,77 @@
+name: Build & Release Windows (HOP-K)
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: 저장소 및 서브모듈 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: pnpm 설치
+        uses: pnpm/action-setup@v4
+
+      - name: Node.js 설정 및 pnpm 캐시
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Rust 툴체인 설정
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo 빌드 캐시
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: 'apps/desktop/src-tauri -> target'
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 하늘색 앱 아이콘 크기별 생성
+        shell: pwsh
+        run: |
+          pnpm --filter hop-desktop tauri icon ../../assets/logo/logo.svg -o ../../assets/logo/generated
+          Copy-Item assets/logo/generated/32x32.png assets/logo/logo-32.png -Force
+          Copy-Item assets/logo/generated/128x128.png assets/logo/logo-128.png -Force
+          Copy-Item assets/logo/generated/128x128@2x.png assets/logo/logo-256.png -Force
+          Copy-Item assets/logo/generated/icon.png assets/logo/logo-512.png -Force
+          Copy-Item assets/logo/generated/icon.ico assets/logo/favicon.ico -Force
+          Copy-Item assets/logo/generated/icon.ico apps/studio-host/public/favicon.ico -Force
+
+      - name: Studio 빌드
+        run: pnpm run build:studio
+
+      - name: Tauri NSIS 설치 파일 빌드 (Windows currentUser)
+        run: pnpm --filter hop-desktop tauri build --config apps/desktop/src-tauri/tauri.windows.conf.json
+
+      - name: 포터블 ZIP 패키지 생성
+        shell: pwsh
+        run: |
+          $releaseDir = "apps/desktop/src-tauri/target/release"
+          $staging = "dist-portable/HOP-K-portable"
+          New-Item -ItemType Directory -Force -Path $staging | Out-Null
+          Copy-Item "$releaseDir/*.exe" $staging -Exclude "*-setup.exe"
+          if (Test-Path "$releaseDir/resources") {
+            Copy-Item "$releaseDir/resources" "$staging/resources" -Recurse
+          }
+          Compress-Archive -Path "$staging/*" -DestinationPath "dist-portable/HOP-K-windows-x64-portable.zip" -Force
+
+      - name: GitHub Releases 업로드
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.5.6-b${{ github.run_number }}
+          name: HOP-K Windows v0.5.6 (Build #${{ github.run_number }})
+          files: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+            dist-portable/HOP-K-windows-x64-portable.zip
