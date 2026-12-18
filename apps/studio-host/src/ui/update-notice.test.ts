@@ -55,7 +55,7 @@ describe('UpdateNotice', () => {
     fakeDocument = new FakeDocument();
     (globalThis as { document?: Document }).document = fakeDocument as unknown as Document;
     (globalThis as { fetch?: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-    (globalThis as { window?: { open: typeof openMock } }).window = { open: openMock };
+    (globalThis as unknown as { window?: { open: typeof openMock } }).window = { open: openMock };
     fetchMock.mockReset();
     openMock.mockReset();
   });
