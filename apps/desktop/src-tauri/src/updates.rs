@@ -1,5 +1,7 @@
 use serde::Serialize;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
+
+use crate::state::AppState;
 
 #[allow(dead_code)]
 #[derive(Debug, Clone, Serialize, PartialEq, Eq, Default)]
@@ -42,8 +44,13 @@ pub fn install_startup_update_check(_app: &AppHandle) {
 }
 
 #[tauri::command]
-pub fn get_update_state(_app: AppHandle) -> Result<UpdateNoticeState, String> {
-    Ok(UpdateNoticeState::Idle)
+pub fn get_update_state(app: AppHandle) -> Result<UpdateNoticeState, String> {
+    Ok(app
+        .state::<AppState>()
+        .updater
+        .lock()
+        .map_err(|_| crate::ui_text::text("update.lockFailed").to_string())?
+        .current_notice())
 }
 
 #[tauri::command]

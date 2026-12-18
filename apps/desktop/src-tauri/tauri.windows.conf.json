@@ -2,15 +2,24 @@
   "app": {
     "windows": [
       {
+        "title": "HOP-K",
         "label": "main",
-        "title": "HOP",
         "url": "index.html",
         "width": 1280,
         "height": 900,
         "minWidth": 960,
-        "minHeight": 720,
-        "zoomHotkeysEnabled": true
+        "minHeight": 720
       }
     ]
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Korean"],
+        "displayLanguageSelector": false
+      }
+    }
   }
 }
