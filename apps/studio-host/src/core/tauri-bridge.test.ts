@@ -465,8 +465,15 @@ describe('TauriBridge', () => {
     expect(invokeMock).toHaveBeenNthCalledWith(2, 'clear_recent_documents', {});
   });
 
-  it('blocks direct save for HWPX sources', async () => {
+  it('saves opened HWPX sources to _수정.hwp on first save', async () => {
     const bridge = new TauriBridge();
+    const handle = writeHandle();
+    fsOpenMock.mockResolvedValue(handle);
+    statMock.mockImplementation(async (path: string) => {
+      if (path === '/tmp/source_수정.hwp') return { size: 3, isFile: true };
+      if (path === '/tmp/source_수정2.hwp') throw new Error('ENOENT');
+      return { size: 3, isFile: true, mtime: new Date('2026-04-23T00:00:00.000Z') };
+    });
     applyOpenResult(bridge, {
       docId: 'doc-1',
       fileName: 'source.hwpx',
@@ -474,11 +481,30 @@ describe('TauriBridge', () => {
       format: 'hwpx',
       pageCount: 1,
       revision: 1,
-      dirty: false,
+      dirty: true,
       warnings: [],
     });
+    invokeMock.mockImplementation(async (command: string, args: Record<string, unknown>) => {
+      if (command === 'check_external_modification') return { changed: false };
+      if (command === 'prepare_staged_hwp_save') return '/tmp/source_수정2.hwp.tmp';
+      if (command === 'commit_staged_hwp_save') {
+        expect(args.targetPath).toBe('/tmp/source_수정2.hwp');
+        return {
+          docId: 'doc-1',
+          sourcePath: '/tmp/source_수정2.hwp',
+          format: 'hwp',
+          revision: 2,
+          dirty: false,
+          warnings: [],
+        };
+      }
+      if (command === 'note_finder_recent_document') return undefined;
+      throw new Error(`unexpected command ${command}`);
+    });
 
-    await expect(bridge.saveDocumentFromCommand()).rejects.toThrow('HWPX 원본 저장은 아직 안전하게 지원하지 않습니다');
+    const first = await bridge.saveDocumentFromCommand();
+    expect(first?.sourcePath).toBe('/tmp/source_수정2.hwp');
+    expect(document.title).toBe('source_수정2.hwp - HOP-K');
   });
 
   it.each([false, true])('saves HWP bytes through native state with encryption guard %s', async (encrypted) => {
