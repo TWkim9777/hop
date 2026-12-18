@@ -15,11 +15,6 @@ class FakeElement {
     this.children.push(...children);
   }
 
-  appendChild(child: FakeElement): FakeElement {
-    this.children.push(child);
-    return child;
-  }
-
   replaceChildren(...children: FakeElement[]): void {
     this.children = [...children];
   }
@@ -53,87 +48,76 @@ function getNoticeRoot(document: FakeDocument): FakeElement {
 
 describe('UpdateNotice', () => {
   let fakeDocument: FakeDocument;
+  const fetchMock = vi.fn();
+  const openMock = vi.fn();
 
   beforeEach(() => {
     fakeDocument = new FakeDocument();
     (globalThis as { document?: Document }).document = fakeDocument as unknown as Document;
+    (globalThis as { fetch?: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+    (globalThis as { window?: { open: typeof openMock } }).window = { open: openMock };
+    fetchMock.mockReset();
+    openMock.mockReset();
   });
 
   afterEach(() => {
     delete (globalThis as { document?: Document }).document;
+    delete (globalThis as { fetch?: typeof fetch }).fetch;
+    delete (globalThis as { window?: unknown }).window;
   });
 
-  it('renders available state and starts install when requested', () => {
-    const startUpdateInstall = vi.fn().mockResolvedValue(undefined);
-    const notice = new UpdateNotice({ startUpdateInstall });
+  it('shows a release notice when twkim9777/hop has a newer tag and opens the release page', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        tag_name: 'v0.5.7',
+        html_url: 'https://github.com/twkim9777/hop/releases/tag/v0.5.7',
+      }),
+    });
 
-    notice.setState({ status: 'available', version: '0.1.4' });
+    new UpdateNotice();
+    await vi.waitFor(() => expect(getNoticeRoot(fakeDocument).hidden).toBe(false));
 
     const root = getNoticeRoot(fakeDocument);
-    const [title, body, meta, error, actions] = root.children;
-    const [primaryButton, secondaryButton] = actions.children;
+    const [title, body, actions] = root.children;
+    const [openButton, closeButton] = actions.children;
 
-    expect(root.hidden).toBe(false);
     expect(root.dataset.state).toBe('available');
-    expect(title.textContent).toBe('새 버전 0.1.4 사용 가능');
-    expect(body.textContent).toBe('원할 때 업데이트하고 다시 시작할 수 있습니다.');
-    expect(meta.textContent).toBe('업데이트는 명시적으로 시작할 때만 진행됩니다.');
-    expect(meta.hidden).toBe(false);
-    expect(error.hidden).toBe(true);
-    expect(primaryButton.textContent).toBe('업데이트');
-    expect(secondaryButton.textContent).toBe('닫기');
+    expect(title.textContent).toBe('새 버전이 있어요');
+    expect(body.textContent).toContain('v0.5.7');
+    expect(openButton.textContent).toBe('릴리스 보기');
+    expect(closeButton.textContent).toBe('닫기');
 
-    primaryButton.click();
+    openButton.click();
+    expect(openMock).toHaveBeenCalledWith(
+      'https://github.com/twkim9777/hop/releases/tag/v0.5.7',
+      '_blank',
+      'noopener,noreferrer',
+    );
 
-    expect(startUpdateInstall).toHaveBeenCalledTimes(1);
-  });
-
-  it('hides the meta row when no supplemental text is needed', () => {
-    const notice = new UpdateNotice();
-
-    notice.setState({ status: 'ready', version: '0.1.4' });
-
-    const root = getNoticeRoot(fakeDocument);
-    const [, , meta] = root.children;
-
-    expect(meta.textContent).toBe('');
-    expect(meta.hidden).toBe(true);
-  });
-
-  it('shows action errors inline after a rejected install request', async () => {
-    const startUpdateInstall = vi.fn().mockRejectedValue(new Error('dirty documents'));
-    const notice = new UpdateNotice({ startUpdateInstall });
-
-    notice.setState({ status: 'available', version: '0.1.4' });
-
-    const root = getNoticeRoot(fakeDocument);
-    const [, , , error, actions] = root.children;
-    const [primaryButton] = actions.children;
-
-    primaryButton.click();
-    await Promise.resolve();
-
-    expect(startUpdateInstall).toHaveBeenCalledTimes(1);
-    expect(error.hidden).toBe(false);
-    expect(error.textContent).toBe('dirty documents');
-  });
-
-  it('keeps a dismissed notice hidden for the same version and state', () => {
-    const notice = new UpdateNotice();
-
-    notice.setState({ status: 'available', version: '0.1.4' });
-
-    const root = getNoticeRoot(fakeDocument);
-    const [, , , , actions] = root.children;
-    const [, dismissButton] = actions.children;
-
-    dismissButton.click();
+    closeButton.click();
     expect(root.hidden).toBe(true);
+  });
 
-    notice.setState({ status: 'available', version: '0.1.4' });
-    expect(root.hidden).toBe(true);
+  it('stays hidden when the latest release matches the current version', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ tag_name: 'v0.5.6' }),
+    });
 
-    notice.setState({ status: 'available', version: '0.1.5' });
-    expect(root.hidden).toBe(false);
+    new UpdateNotice();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    expect(getNoticeRoot(fakeDocument).hidden).toBe(true);
+  });
+
+  it('ignores upstream auto-updater state events', async () => {
+    fetchMock.mockRejectedValue(new Error('offline'));
+
+    const notice = new UpdateNotice();
+    notice.setState({ status: 'available', version: '9.9.9' });
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    expect(getNoticeRoot(fakeDocument).hidden).toBe(true);
   });
 });

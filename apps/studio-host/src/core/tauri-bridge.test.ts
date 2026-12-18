@@ -70,7 +70,7 @@ describe('TauriBridge', () => {
     vi.clearAllMocks();
     setTitleMock.mockReset().mockResolvedValue(undefined);
     (globalThis as { document?: { title: string } }).document = { title: '' };
-    statMock.mockResolvedValue({ size: 3, isFile: true, mtime: new Date('2026-04-23T00:00:00.000Z') });
+    statMock.mockImplementation(async (path) => { if (/_수정\d*\.hwp$/i.test(path) || /\.pdf$/i.test(path)) throw new Error('ENOENT'); return { size: 3, isFile: true, mtime: new Date('2026-04-23T00:00:00.000Z') }; });
     removeMock.mockResolvedValue(undefined);
   });
 
@@ -112,7 +112,7 @@ describe('TauriBridge', () => {
       docInfo: { pageCount: 2, fontsUsed: [] },
       message: 'opened.hwp — 2페이지',
     });
-    expect(document.title).toBe('opened.hwp - HOP');
+    expect(document.title).toBe('opened.hwp - HOP-K');
     expect(setTitleMock).toHaveBeenLastCalledWith(document.title);
     expect(bridge.hasUnsavedChanges()).toBe(false);
   });
@@ -229,7 +229,7 @@ describe('TauriBridge', () => {
     const bytes = new Uint8Array(4 * 1024 * 1024 + 3);
     bytes[0] = 1;
     bytes[bytes.length - 1] = 9;
-    statMock.mockResolvedValue({ size: bytes.length, isFile: true });
+    statMock.mockImplementation(async (path) => { if (/_수정\d*\.hwp$/i.test(path)) throw new Error('ENOENT'); return { size: bytes.length, isFile: true }; });
     fsOpenMock.mockResolvedValue(readHandle(bytes));
     invokeMock.mockResolvedValue(nativeOpenResult({
       docId: 'doc-large',
@@ -302,7 +302,7 @@ describe('TauriBridge', () => {
     await bridge.openDocumentByPath('/tmp/new.hwp');
 
     expect(invokeMock).toHaveBeenLastCalledWith('close_document', { docId: 'old-doc' });
-    expect(document.title).toBe('new.hwp - HOP');
+    expect(document.title).toBe('new.hwp - HOP-K');
     expect(setTitleMock).toHaveBeenLastCalledWith(document.title);
   });
 
@@ -416,7 +416,7 @@ describe('TauriBridge', () => {
       warnings: [],
     });
 
-    expect(document.title).toBe('source.hwp - HOP');
+    expect(document.title).toBe('source.hwp - HOP-K');
     expect(bridge.hasUnsavedChanges()).toBe(false);
 
     bridge.markDocumentDirty();
@@ -425,7 +425,7 @@ describe('TauriBridge', () => {
     });
 
     expect(bridge.hasUnsavedChanges()).toBe(true);
-    expect(document.title).toBe('• source.hwp - HOP');
+    expect(document.title).toBe('* source.hwp - HOP-K');
     expect(setTitleMock).toHaveBeenLastCalledWith(document.title);
   });
 
@@ -551,7 +551,7 @@ describe('TauriBridge', () => {
     expect(bridge.requiresPasswordForSave).toBe(false);
     expect(result?.revision).toBe(6);
     expect(bridge.hasUnsavedChanges()).toBe(false);
-    expect(document.title).toBe('report.hwp - HOP');
+    expect(document.title).toBe('report.hwp - HOP-K');
     expect(setTitleMock).toHaveBeenLastCalledWith(document.title);
   });
 
@@ -562,7 +562,7 @@ describe('TauriBridge', () => {
     bytes[0] = 1;
     bytes[bytes.length - 1] = 9;
     fsOpenMock.mockResolvedValue(handle);
-    statMock.mockResolvedValue({ size: bytes.length, isFile: true });
+    statMock.mockImplementation(async (path) => { if (/_수정\d*\.hwp$/i.test(path)) throw new Error('ENOENT'); return { size: bytes.length, isFile: true }; });
     getWasmMock(bridge, 'exportHwpMock').mockReturnValue(bytes);
     applyOpenResult(bridge, {
       docId: 'doc-1',
@@ -605,7 +605,7 @@ describe('TauriBridge', () => {
     const bridge = new TauriBridge();
     const handle = writeHandle();
     fsOpenMock.mockResolvedValue(handle);
-    statMock.mockResolvedValue({ size: 2, isFile: true });
+    statMock.mockImplementation(async (path) => { if (/_수정\d*\.hwp$/i.test(path)) throw new Error('ENOENT'); return { size: 2, isFile: true }; });
     applyOpenResult(bridge, {
       docId: 'doc-1',
       fileName: 'source.hwp',
