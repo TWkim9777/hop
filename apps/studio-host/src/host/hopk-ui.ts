@@ -283,6 +283,7 @@ export function initHopkUi(options: HopkUiOptions): void {
       menuBar?.querySelectorAll<HTMLElement>('.menu-item[data-menu]').forEach((item) => {
         item.classList.toggle('hopk-tab-active', item.dataset.menu === tab);
       });
+      let visibleGroupCount = 0;
       toolbar.querySelectorAll<HTMLElement>('.tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group)').forEach((group) => {
         let hasVisible = false;
         group.querySelectorAll<HTMLElement>(':scope > [data-hopk-tabs]').forEach((btn) => {
@@ -293,8 +294,10 @@ export function initHopkUi(options: HopkUiOptions): void {
           if (show) hasVisible = true;
         });
         group.style.display = hasVisible ? '' : 'none';
+        group.classList.toggle('hopk-group-sep', hasVisible && visibleGroupCount > 0);
+        if (hasVisible) visibleGroupCount += 1;
       });
-      toolbar.querySelectorAll<HTMLElement>(':scope > .tb-sep').forEach((sep) => {
+      toolbar.querySelectorAll<HTMLElement>('.tb-sep').forEach((sep) => {
         sep.style.display = 'none';
       });
       requestAnimationFrame(updateRibbonOverflow);
@@ -304,7 +307,11 @@ export function initHopkUi(options: HopkUiOptions): void {
     menuBar?.querySelectorAll<HTMLElement>('.menu-item[data-menu]').forEach((item) => {
       const tab = item.dataset.menu || '';
       if (!validTabs.has(tab)) return;
-      item.querySelector('.menu-title')?.addEventListener('mousedown', () => {
+      const titleEl = item.querySelector<HTMLElement>('.menu-title');
+      if (titleEl && !titleEl.textContent?.includes('▾')) {
+        titleEl.textContent = `${titleEl.textContent?.trim() ?? ''} ▾`;
+      }
+      titleEl?.addEventListener('mousedown', () => {
         setActiveTab(tab as RibbonTab);
       });
     });
