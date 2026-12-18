@@ -1,4 +1,5 @@
 import { t } from './hop-i18n';
+import { initHopkUi } from './host/hopk-ui';
 import { createBridge, isTauriRuntime } from '@/core/bridge-factory';
 import {
   applyDesktopChromePlatformState,
@@ -209,6 +210,11 @@ async function initialize(): Promise<void> {
 
     setupFileInput();
     setupZoomControls();
+    initHopkUi({
+      dispatcher,
+      eventBus,
+      setZoom: (zoom) => canvasView?.getViewportManager().setZoom(zoom),
+    });
     setupEventListeners();
     setupGlobalShortcuts();
     const updateNotice = tauriRuntime

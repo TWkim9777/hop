@@ -1,0 +1,342 @@
+:root {
+  --hopk-ui-scale: 1.25;
+  --hopk-blue: #0078d4;
+  --hopk-blue-dark: #0369a1;
+  --hopk-sky-bg: #eff6ff;
+  --hopk-sky-border: #bfdbfe;
+  --hopk-border: #dcdfe4;
+  --hopk-surface: #ffffff;
+  --hopk-subtle: #f5f7fa;
+  --hopk-tab-active: #d9480f;
+}
+
+/* [1] 글씨 크기: 메뉴·리본·서식 줄·문서 탭·상태 줄에만 적용 (문서 본문 확대 비율과 분리) */
+#menu-bar,
+#icon-toolbar,
+#style-bar,
+#hopk-doc-tabs,
+#status-bar {
+  font-family: 'Malgun Gothic', '맑은 고딕', 'Pretendard', sans-serif !important;
+  font-size: calc(12px * var(--hopk-ui-scale)) !important;
+}
+
+/* [2-1] 맨 위 메뉴 탭 줄 (한글 2024 스타일) */
+#menu-bar {
+  display: flex !important;
+  align-items: center !important;
+  height: calc(32px * var(--hopk-ui-scale)) !important;
+  padding: 0 calc(8px * var(--hopk-ui-scale)) !important;
+  background: var(--hopk-surface) !important;
+  border-bottom: 1px solid var(--hopk-border) !important;
+  gap: calc(2px * var(--hopk-ui-scale)) !important;
+}
+
+#menu-bar .menu-item {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+#menu-bar .menu-title {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 calc(10px * var(--hopk-ui-scale)) !important;
+  font-size: calc(12.5px * var(--hopk-ui-scale)) !important;
+  color: #1f2937 !important;
+  border-bottom: 2px solid transparent;
+  box-sizing: border-box;
+}
+
+#menu-bar .menu-item.hopk-tab-active > .menu-title {
+  color: var(--hopk-blue) !important;
+  font-weight: 700 !important;
+  border-bottom-color: var(--hopk-blue) !important;
+}
+
+#menu-bar .menu-dropdown,
+#menu-bar .md-sub-panel {
+  font-size: calc(12px * var(--hopk-ui-scale)) !important;
+}
+
+#menu-bar .md-item {
+  min-height: calc(26px * var(--hopk-ui-scale)) !important;
+  padding: calc(4px * var(--hopk-ui-scale)) calc(12px * var(--hopk-ui-scale)) !important;
+}
+
+.hopk-menubar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: calc(8px * var(--hopk-ui-scale));
+}
+
+.hopk-quick-find {
+  width: calc(140px * var(--hopk-ui-scale));
+  height: calc(22px * var(--hopk-ui-scale));
+  padding: 0 calc(8px * var(--hopk-ui-scale));
+  border: 1px solid var(--hopk-border);
+  border-radius: 3px;
+  font-size: calc(11.5px * var(--hopk-ui-scale));
+  background: #ffffff;
+  color: #1f2937;
+}
+
+.hopk-scale-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(4px * var(--hopk-ui-scale));
+  font-size: calc(11.5px * var(--hopk-ui-scale));
+  color: #374151;
+}
+
+.hopk-scale-select {
+  height: calc(22px * var(--hopk-ui-scale));
+  font-size: calc(11.5px * var(--hopk-ui-scale));
+  border: 1px solid var(--hopk-border);
+  border-radius: 3px;
+  background: #ffffff;
+  color: #1f2937;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+/* [2-2] 리본 줄 (큰 하늘색·파란색 아이콘 + 아래 글자) */
+#icon-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  min-height: calc(68px * var(--hopk-ui-scale)) !important;
+  padding: calc(4px * var(--hopk-ui-scale)) calc(8px * var(--hopk-ui-scale)) !important;
+  background: var(--hopk-surface) !important;
+  border-bottom: 1px solid var(--hopk-border) !important;
+  gap: calc(4px * var(--hopk-ui-scale)) !important;
+  overflow: visible !important;
+}
+
+#icon-toolbar .tb-group {
+  display: flex;
+  align-items: center;
+  gap: calc(2px * var(--hopk-ui-scale));
+}
+
+#icon-toolbar .tb-btn {
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: calc(44px * var(--hopk-ui-scale)) !important;
+  min-height: calc(56px * var(--hopk-ui-scale)) !important;
+  padding: calc(4px * var(--hopk-ui-scale)) calc(6px * var(--hopk-ui-scale)) !important;
+  border-radius: 4px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #1f2937 !important;
+  gap: calc(3px * var(--hopk-ui-scale)) !important;
+}
+
+#icon-toolbar .tb-btn:hover {
+  background: var(--hopk-sky-bg) !important;
+  border-color: var(--hopk-sky-border) !important;
+}
+
+#icon-toolbar .tb-label {
+  display: block !important;
+  font-size: calc(10.5px * var(--hopk-ui-scale)) !important;
+  line-height: 1.15 !important;
+  color: #1f2937 !important;
+  text-align: center !important;
+}
+
+#icon-toolbar .tb-sprite.hopk-duotone {
+  background-image: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: calc(24px * var(--hopk-ui-scale)) !important;
+  height: calc(24px * var(--hopk-ui-scale)) !important;
+}
+
+#icon-toolbar .tb-sprite.hopk-duotone svg {
+  width: 100%;
+  height: 100%;
+}
+
+#icon-toolbar .tb-icon-text {
+  font-size: calc(15px * var(--hopk-ui-scale)) !important;
+  font-weight: 700 !important;
+  color: var(--hopk-blue-dark) !important;
+}
+
+/* 창 너비가 좁을 때 '더 보기' 버튼 */
+.hopk-ribbon-more-wrap {
+  margin-left: auto;
+  position: relative;
+}
+
+.hopk-ribbon-more-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1200;
+  min-width: calc(150px * var(--hopk-ui-scale));
+  background: #ffffff;
+  border: 1px solid var(--hopk-border);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hopk-ribbon-more-menu[hidden] {
+  display: none !important;
+}
+
+.hopk-ribbon-more-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: calc(6px * var(--hopk-ui-scale)) calc(10px * var(--hopk-ui-scale));
+  font-size: calc(12px * var(--hopk-ui-scale));
+  color: #1f2937;
+  text-align: left;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hopk-ribbon-more-item:hover {
+  background: var(--hopk-sky-bg);
+}
+
+/* [2-3] 서식 줄 (고정 1줄 + 빠른 실행 아이콘) */
+#style-bar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  min-height: calc(36px * var(--hopk-ui-scale)) !important;
+  padding: calc(3px * var(--hopk-ui-scale)) calc(8px * var(--hopk-ui-scale)) !important;
+  background: var(--hopk-subtle) !important;
+  border-bottom: 1px solid var(--hopk-border) !important;
+  gap: calc(6px * var(--hopk-ui-scale)) !important;
+  overflow-x: auto !important;
+}
+
+#style-bar .sb-ribbon-label,
+#style-bar .sb-field-label {
+  display: none !important;
+}
+
+#style-bar .sb-combo,
+#style-bar .sb-size,
+#style-bar .sb-ls-select,
+#style-bar .sb-btn {
+  font-size: calc(11.5px * var(--hopk-ui-scale)) !important;
+  height: calc(24px * var(--hopk-ui-scale)) !important;
+}
+
+.hopk-quick-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(2px * var(--hopk-ui-scale));
+  padding-right: calc(6px * var(--hopk-ui-scale));
+  border-right: 1px solid #d1d5db;
+  flex-shrink: 0;
+}
+
+.hopk-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--hopk-ui-scale));
+  height: calc(24px * var(--hopk-ui-scale));
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hopk-quick-btn:hover {
+  background: var(--hopk-sky-bg);
+  border-color: var(--hopk-sky-border);
+}
+
+.hopk-quick-btn svg {
+  width: calc(16px * var(--hopk-ui-scale));
+  height: calc(16px * var(--hopk-ui-scale));
+}
+
+/* [2-6] 아래 문서 탭 줄 */
+#hopk-doc-tabs {
+  display: flex;
+  align-items: center;
+  height: calc(26px * var(--hopk-ui-scale));
+  padding: 0 calc(8px * var(--hopk-ui-scale));
+  background: #eef1f5;
+  border-top: 1px solid var(--hopk-border);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.hopk-doc-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 calc(14px * var(--hopk-ui-scale));
+  background: #ffffff;
+  border: 1px solid var(--hopk-border);
+  border-bottom: none;
+  border-top-left-radius: 3px;
+  border-top-right-radius: 3px;
+  color: var(--hopk-tab-active);
+  font-weight: 600;
+  font-size: calc(11.5px * var(--hopk-ui-scale));
+}
+
+.hopk-doc-tab-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(24px * var(--hopk-ui-scale));
+  height: calc(22px * var(--hopk-ui-scale));
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #374151;
+  font-size: calc(14px * var(--hopk-ui-scale));
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hopk-doc-tab-add:hover {
+  background: #dce7f5;
+  color: var(--hopk-blue);
+}
+
+/* [2-7] 상태 줄 + 확대 비율 막대 */
+#status-bar {
+  display: flex !important;
+  align-items: center !important;
+  min-height: calc(26px * var(--hopk-ui-scale)) !important;
+  padding: 0 calc(10px * var(--hopk-ui-scale)) !important;
+  background: #ffffff !important;
+  border-top: 1px solid var(--hopk-border) !important;
+}
+
+#status-bar .stb-item,
+#status-bar .stb-message,
+#status-bar .stb-zoom-display {
+  font-size: calc(11px * var(--hopk-ui-scale)) !important;
+}
+
+#hopk-zoom-slider {
+  width: calc(90px * var(--hopk-ui-scale));
+  accent-color: var(--hopk-blue);
+  cursor: pointer;
+  margin: 0 4px;
+}
