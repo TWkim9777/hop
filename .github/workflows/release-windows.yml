@@ -13,21 +13,21 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: 저장소 및 서브모듈 체크아웃
+      - name: ?�?�소 �??�브모듈 체크?�웃
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
-      - name: pnpm 설치
+      - name: pnpm ?�치
         uses: pnpm/action-setup@v4
 
-      - name: Node.js 설정 및 pnpm 캐시
+      - name: Node.js ?�정 �?pnpm 캐시
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'pnpm'
 
-      - name: Rust 툴체인 설정
+      - name: Rust ?�체???�정
         uses: dtolnay/rust-toolchain@stable
 
       - name: Cargo 빌드 캐시
@@ -35,10 +35,10 @@ jobs:
         with:
           workspaces: 'apps/desktop/src-tauri -> target'
 
-      - name: 의존성 설치
+      - name: ?�존???�치
         run: pnpm install --frozen-lockfile
 
-      - name: 하늘색 앱 아이콘 크기별 생성
+      - name: ?�늘?????�이�??�기�??�성
         shell: pwsh
         run: |
           pnpm --filter hop-desktop tauri icon ../../assets/logo/logo.svg -o ../../assets/logo/generated
@@ -52,10 +52,10 @@ jobs:
       - name: Studio 빌드
         run: pnpm run build:studio
 
-      - name: Tauri NSIS 설치 파일 빌드 (Windows currentUser)
-        run: pnpm --filter hop-desktop tauri build --config apps/desktop/src-tauri/tauri.windows.conf.json
+      - name: Tauri NSIS ?�치 ?�일 빌드 (Windows currentUser)
+        run: pnpm --filter hop-desktop tauri build --config src-tauri/tauri.windows.conf.json
 
-      - name: 포터블 ZIP 패키지 생성
+      - name: ?�터�?ZIP ?�키지 ?�성
         shell: pwsh
         run: |
           $releaseDir = "apps/desktop/src-tauri/target/release"
@@ -67,8 +67,7 @@ jobs:
           }
           Compress-Archive -Path "$staging/*" -DestinationPath "dist-portable/HOP-K-windows-x64-portable.zip" -Force
 
-      - name: GitHub Releases 업로드
-        uses: softprops/action-gh-release@v2
+      - name: GitHub Releases ?�로??        uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.5.6-b${{ github.run_number }}
           name: HOP-K Windows v0.5.6 (Build #${{ github.run_number }})
