@@ -18,7 +18,8 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": ["Korean"],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "installerHooks": "nsis/installer.nsh"
       }
     }
   }

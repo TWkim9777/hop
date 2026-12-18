@@ -340,3 +340,113 @@
   cursor: pointer;
   margin: 0 4px;
 }
+
+/* === HOP-K 한컴 한글 스타일 리본 & 서식 줄 === */
+.hopk-menubar button,
+#menu-bar button {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  font-size: 12px;
+  color: #1f2937;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.hopk-menubar button::after,
+#menu-bar button::after {
+  content: "▾";
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+.hopk-menubar button.is-active,
+#menu-bar button.is-active {
+  background: #0078d7;
+  color: #ffffff;
+  border-color: #006cbe;
+}
+
+.hopk-menubar button.is-active::after,
+#menu-bar button.is-active::after {
+  opacity: 1;
+}
+
+/* 리본 묶음 및 세로 구분선 */
+.hopk-ribbon-group,
+.ribbon-group {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 2px 8px;
+  position: relative;
+}
+
+.hopk-ribbon-group + .hopk-ribbon-group,
+.ribbon-group + .ribbon-group {
+  border-left: 1px solid #cbd5e1;
+}
+
+/* 리본 아이콘 크기 & 1줄/2줄 높이 통일 */
+.hopk-ribbon-btn,
+.ribbon-btn {
+  width: 52px;
+  min-height: 62px;
+  height: 62px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: #1f2937;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hopk-ribbon-btn svg,
+.ribbon-btn svg,
+.hopk-ribbon-btn img,
+.ribbon-btn img {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.hopk-ribbon-btn.is-active,
+.ribbon-btn.is-active {
+  background: #e8f1fc;
+  border-color: #8ab4f8;
+}
+
+/* 아래 서식 줄(스타일·글꼴·크기·정렬) 높이·간격 통일 */
+#style-bar,
+.hopk-format-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+}
+
+#style-bar select,
+#style-bar input,
+#style-bar .tb-btn,
+.hopk-format-bar select,
+.hopk-format-bar input,
+.hopk-format-bar button {
+  height: 24px;
+  line-height: 22px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
