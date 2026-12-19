@@ -181,12 +181,9 @@ export function initHopkUi(options: HopkUiOptions): void {
       'format:char-shape': 'edit format',
       'format:para-shape': 'edit format',
       'format:toggle-numbering': 'format',
-      'format:level-increase': 'format',
-      'format:level-decrease': 'format',
       'table:create': 'edit insert table',
       'insert:shape': 'edit insert',
       'insert:image': 'edit insert',
-      'format:object-properties': 'format insert',
       'insert:symbols': 'insert',
       'insert:hyperlink': 'insert',
       'page:header-create': 'page',
@@ -198,6 +195,10 @@ export function initHopkUi(options: HopkUiOptions): void {
     toolbar.querySelectorAll<HTMLElement>('.tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) > .tb-btn, .tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) > .tb-split').forEach((el) => {
       if (el.dataset.hopkTabs) return;
       const cmd = el.dataset.cmd || el.querySelector<HTMLElement>('[data-cmd]')?.dataset.cmd || '';
+      if (cmd === 'format:level-increase' || cmd === 'format:level-decrease' || cmd === 'format:object-properties') {
+        el.remove();
+        return;
+      }
       if (cmd && cmdToTabs[cmd]) {
         el.dataset.hopkTabs = cmdToTabs[cmd];
       } else if (el.id === 'tb-bullet') {
