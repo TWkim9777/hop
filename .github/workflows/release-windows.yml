@@ -70,8 +70,8 @@ jobs:
       - name: GitHub Releases 업로드
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.5.10
-          name: "HOP-K Windows v0.5.10"
+          tag_name: v0.5.11
+          name: "HOP-K Windows v0.5.11"
           files: |
             apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
             dist-portable/HOP-K-windows-x64-portable.zip

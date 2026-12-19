@@ -494,3 +494,62 @@
   justify-self: end !important;
   margin-left: 12px !important;
 }
+
+/* === HOP-K FINAL ICON & MENU OVERRIDE === */
+#icon-toolbar:not([data-hopk-init="1"]) {
+  visibility: hidden !important;
+}
+#icon-toolbar .hopk-tab-hidden,
+#icon-toolbar .hopk-overflow-hidden,
+#icon-toolbar .hopk-group-hidden {
+  display: none !important;
+}
+#icon-toolbar .tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) .tb-sprite,
+#menu-bar .menu-dropdown .md-icon[class*="icon-"],
+.tb-sprite.hopk-duotone,
+.md-icon.hopk-duotone {
+  background: none !important;
+  background-image: none !important;
+  -webkit-mask: none !important;
+  -webkit-mask-image: none !important;
+  mask: none !important;
+  mask-image: none !important;
+}
+#icon-toolbar .tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) .tb-sprite::before,
+#icon-toolbar .tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) .tb-sprite::after,
+#menu-bar .menu-dropdown .md-icon[class*="icon-"]::before,
+#menu-bar .menu-dropdown .md-icon[class*="icon-"]::after,
+.tb-sprite.hopk-duotone::before,
+.tb-sprite.hopk-duotone::after,
+.md-icon.hopk-duotone::before,
+.md-icon.hopk-duotone::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+#menu-bar .menu-dropdown,
+#menu-bar .md-sub-panel {
+  width: max-content !important;
+  min-width: 230px !important;
+}
+#menu-bar .menu-dropdown .md-item,
+#menu-bar .menu-dropdown .md-sub {
+  display: grid !important;
+  grid-template-columns: 20px max-content minmax(24px, 1fr) auto !important;
+  column-gap: 8px !important;
+  align-items: center !important;
+  padding-left: 8px !important;
+  padding-right: 12px !important;
+}
+#menu-bar .menu-dropdown .md-label {
+  grid-column: 2 !important;
+  white-space: nowrap !important;
+}
+#menu-bar .menu-dropdown .md-shortcut,
+#menu-bar .menu-dropdown .md-arrow {
+  grid-column: 4 !important;
+  justify-self: end !important;
+  white-space: nowrap !important;
+}

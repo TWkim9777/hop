@@ -87,6 +87,11 @@ const commandRuntime = createCommandRuntime({
   setStatusMessage: (message) => { sbMessage().textContent = message; },
 });
 const { dispatcher, registry, services: commandServices } = commandRuntime;
+initHopkUi({
+  dispatcher,
+  eventBus,
+  setZoom: (zoom) => canvasView?.getViewportManager().setZoom(zoom),
+});
 
 document.addEventListener(MODAL_DIALOG_CLOSED_EVENT, () => {
   if (inputHandler?.isActive()) inputHandler.focus();

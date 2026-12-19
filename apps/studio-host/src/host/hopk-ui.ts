@@ -18,6 +18,12 @@ type RibbonTab = 'edit' | 'view' | 'insert' | 'format' | 'page' | 'table' | 'too
 const UI_SCALE_STORAGE_KEY = 'hopk.ui-scale';
 const DEFAULT_UI_SCALE: UiScale = 1.25;
 
+const HIDDEN_COMMANDS = new Set([
+  'format:level-increase',
+  'format:level-decrease',
+  'format:object-properties',
+]);
+
 // 자체 제작 하늘색·파란색 듀오톤 SVG 아이콘 (MIT, 한컴 원본 도안 미사용)
 const DUOTONE_ICONS: Record<string, string> = {
   'icon-new-doc': '<svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6V3z" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><path d="M14 3v4h4" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.6"/></svg>',
@@ -30,13 +36,18 @@ const DUOTONE_ICONS: Record<string, string> = {
   'icon-copy': '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="11" height="14" rx="1.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/><rect x="9" y="7" width="11" height="14" rx="1.5" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.5"/></svg>',
   'icon-paste': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="12" height="16" rx="1.5" fill="#FDE68A" stroke="#D97706" stroke-width="1.4"/><rect x="9" y="8" width="11" height="13" rx="1.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/></svg>',
   'icon-format-copy': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="6" rx="1.5" fill="#7DD3FC" stroke="#0284C7" stroke-width="1.5"/><path d="M12 10v4h-1v6h2v-6" stroke="#0369A1" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  'icon-delete': '<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="7" width="12" height="13" rx="1.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><path d="M4 7h16M9 4h6" stroke="#0369A1" stroke-width="1.6" stroke-linecap="round"/><path d="M10 11v6M14 11v6" stroke="#0284C7" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  'icon-select-all': '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="8" y="8" width="8" height="8" rx="1" fill="#7DD3FC" stroke="#0369A1" stroke-width="1.4"/></svg>',
   'icon-char-shape': '<svg viewBox="0 0 24 24" fill="none"><text x="2" y="13" fill="#1F2937" font-size="11" font-weight="700">가</text><text x="10" y="21" fill="#0284C7" font-size="12" font-weight="700">가</text></svg>',
   'icon-para-shape': '<svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 11h12M4 16h16M4 20h10" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round"/><rect x="15" y="9" width="5" height="5" rx="1" fill="#7DD3FC"/></svg>',
   'icon-table': '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/><rect x="3" y="4" width="18" height="5" fill="#38BDF8"/><path d="M3 9h18M3 15h18M9 9v11M15 9v11" stroke="#0284C7" stroke-width="1.3"/></svg>',
   'icon-shape': '<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="10" r="5" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.5"/><rect x="11" y="11" width="9" height="9" rx="1" fill="#7DD3FC" stroke="#0369A1" stroke-width="1.5"/></svg>',
+  'icon-textbox': '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><text x="7" y="16" fill="#0369A1" font-size="11" font-weight="700">가</text></svg>',
   'icon-image': '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="1.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><circle cx="8.5" cy="9.5" r="2" fill="#38BDF8"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="#7DD3FC" stroke="#0369A1" stroke-width="1.4"/></svg>',
   'icon-find': '<svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="#0369A1" stroke-width="2" stroke-linecap="round"/></svg>',
   'icon-find-replace': '<svg viewBox="0 0 24 24" fill="none"><path d="M4 8h11l-3-3M20 16H9l3 3" stroke="#0284C7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="8" r="3" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.4"/></svg>',
+  'icon-zoom-menu-in': '<svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.7"/><path d="M10.5 8v5M8 10.5h5M15.5 15.5L20 20" stroke="#0369A1" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  'icon-zoom-menu-out': '<svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.7"/><path d="M8 10.5h5M15.5 15.5L20 20" stroke="#0369A1" stroke-width="1.8" stroke-linecap="round"/></svg>',
   'icon-page-setup': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="1.5" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><path d="M8 7h8M8 17h8M8 7v10M16 7v10" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="2 2"/></svg>',
   'icon-header': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="1.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/><rect x="7" y="5" width="10" height="4" fill="#38BDF8"/></svg>',
   'icon-footer': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="1.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5"/><rect x="7" y="15" width="10" height="4" fill="#38BDF8"/></svg>',
@@ -49,6 +60,7 @@ const DUOTONE_ICONS: Record<string, string> = {
   'icon-para-mark': '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.4"/><text x="7" y="16" fill="#0369A1" font-size="11" font-weight="700">↵</text></svg>',
   'icon-grid': '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16" stroke="#38BDF8" stroke-width="1.3"/></svg>',
   'icon-options': '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="#FFFFFF" stroke="#0369A1" stroke-width="1.6"/></svg>',
+  'icon-help': '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.6"/><path d="M12 11v5" stroke="#0369A1" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.2" fill="#0369A1"/></svg>',
 };
 
 function loadUiScale(): UiScale {
@@ -77,22 +89,35 @@ function applyDuotoneIcons(root: ParentNode): void {
     for (const key of Object.keys(DUOTONE_ICONS)) {
       if (el.classList.contains(key)) {
         el.classList.add('hopk-duotone');
-        el.innerHTML = DUOTONE_ICONS[key];
+        if (!el.querySelector('svg')) {
+          el.innerHTML = DUOTONE_ICONS[key];
+        }
         break;
       }
     }
   });
 }
 
+function ensureMenuCarets(menuBar: HTMLElement | null): void {
+  menuBar?.querySelectorAll<HTMLElement>('.menu-item[data-menu] > .menu-title').forEach((titleEl) => {
+    const text = (titleEl.textContent || '').trim();
+    if (text && !text.includes('▾')) {
+      titleEl.textContent = `${text} ▾`;
+    }
+  });
+}
+
 export function initHopkUi(options: HopkUiOptions): void {
+  if (typeof document === 'undefined') return;
   const { dispatcher, eventBus, setZoom } = options;
 
-  // 1. 저장된 화면 글씨 크기 적용 (기본 125%)
   const initialScale = loadUiScale();
   applyUiScale(initialScale);
 
-  // 2. 상단 메뉴 탭 줄 오른쪽에 '찾을 내용' + '화면 글씨 크기' 설정 추가
   const menuBar = document.getElementById('menu-bar');
+  ensureMenuCarets(menuBar);
+  applyDuotoneIcons(document);
+
   if (menuBar && !menuBar.querySelector('.hopk-menubar-right')) {
     const rightWrap = document.createElement('div');
     rightWrap.className = 'hopk-menubar-right';
@@ -139,10 +164,10 @@ export function initHopkUi(options: HopkUiOptions): void {
     menuBar.appendChild(rightWrap);
   }
 
-  // 3. 리본 버튼에 하늘색·파란색 듀오톤 아이콘 적용 + 탭별 분류
   const toolbar = document.getElementById('icon-toolbar');
-  if (toolbar) {
-    // 글자 바꾸기 / 편집 용지 / 환경 설정 리본 버튼 추가 (기존 버튼은 하나도 지우지 않음)
+  if (toolbar && toolbar.dataset.hopkInit !== '1') {
+    toolbar.dataset.hopkInit = '1';
+
     const extraGroup = document.createElement('div');
     extraGroup.className = 'tb-group hopk-extra-group';
     const extras: Array<{ cmd: string; icon: string; label: string; tabs: string }> = [
@@ -171,7 +196,6 @@ export function initHopkUi(options: HopkUiOptions): void {
     }
     toolbar.appendChild(extraGroup);
 
-    // 기존 버튼들의 탭 매핑 (한글 2024 편집 탭 기본 배치)
     const cmdToTabs: Record<string, string> = {
       'edit:cut': 'edit',
       'edit:copy': 'edit',
@@ -189,14 +213,18 @@ export function initHopkUi(options: HopkUiOptions): void {
       'page:header-create': 'page',
       'page:footer-create': 'page',
       'insert:footnote': 'insert',
+      'insert:endnote': 'insert',
       'edit:find': 'edit',
     };
 
     toolbar.querySelectorAll<HTMLElement>('.tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) > .tb-btn, .tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) > .tb-split').forEach((el) => {
       if (el.dataset.hopkTabs) return;
       const cmd = el.dataset.cmd || el.querySelector<HTMLElement>('[data-cmd]')?.dataset.cmd || '';
-      if (cmd === 'format:level-increase' || cmd === 'format:level-decrease' || cmd === 'format:object-properties') {
-        el.remove();
+      const labelText = (el.textContent || '').replace(/\s+/g, '');
+      if (HIDDEN_COMMANDS.has(cmd) || el.querySelector('.icon-obj-props') || /^수준|^개체속성/.test(labelText)) {
+        el.dataset.hopkTabs = 'never';
+        el.hidden = true;
+        el.classList.add('hopk-tab-hidden');
         return;
       }
       if (cmd && cmdToTabs[cmd]) {
@@ -205,9 +233,11 @@ export function initHopkUi(options: HopkUiOptions): void {
         el.dataset.hopkTabs = 'format';
       } else if (el.querySelector('.icon-format-copy')) {
         el.dataset.hopkTabs = 'edit';
-      } else if (el.querySelector('.icon-grid')) {
+      } else if (el.querySelector('.icon-ctrl-mark, .icon-para-mark, .icon-grid')) {
         el.dataset.hopkTabs = 'view';
-      } else if (el.querySelector('.icon-endnote')) {
+      } else if (el.querySelector('.icon-header, .icon-footer, .icon-page-setup')) {
+        el.dataset.hopkTabs = 'page';
+      } else if (el.querySelector('.icon-footnote, .icon-endnote, .icon-symbols, .icon-hyperlink')) {
         el.dataset.hopkTabs = 'insert';
       } else {
         el.dataset.hopkTabs = 'edit';
@@ -215,11 +245,13 @@ export function initHopkUi(options: HopkUiOptions): void {
     });
 
     applyDuotoneIcons(document);
+    eventBus.on('command-state-changed', () => {
+      applyDuotoneIcons(document);
+      ensureMenuCarets(menuBar);
+    });
 
-    // 좁은 창용 '더 보기' 버튼
     const moreWrap = document.createElement('div');
-    moreWrap.className = 'hopk-ribbon-more-wrap';
-    moreWrap.hidden = true;
+    moreWrap.className = 'hopk-ribbon-more-wrap hopk-tab-hidden';
     const moreBtn = document.createElement('button');
     moreBtn.type = 'button';
     moreBtn.className = 'tb-btn';
@@ -238,20 +270,19 @@ export function initHopkUi(options: HopkUiOptions): void {
     moreWrap.append(moreBtn, moreMenu);
     toolbar.appendChild(moreWrap);
 
-    let activeTab: RibbonTab = 'edit';
-
     const updateRibbonOverflow = () => {
       const visibleItems: HTMLElement[] = [];
       toolbar.querySelectorAll<HTMLElement>('.tb-group:not(.tb-headerfooter-group):not(.tb-rotate-group) > [data-hopk-tabs]').forEach((el) => {
-        if (!el.hidden) {
-          el.style.display = '';
+        if (!el.classList.contains('hopk-tab-hidden')) {
+          el.classList.remove('hopk-overflow-hidden');
           visibleItems.push(el);
         }
       });
       moreMenu.replaceChildren();
-      moreWrap.hidden = true;
+      moreWrap.classList.add('hopk-tab-hidden');
 
       const maxRight = toolbar.getBoundingClientRect().right - 72;
+      if (maxRight <= 0) return;
       const overflowed: HTMLElement[] = [];
       for (const item of visibleItems) {
         if (item.getBoundingClientRect().right > maxRight) {
@@ -260,9 +291,9 @@ export function initHopkUi(options: HopkUiOptions): void {
       }
       if (overflowed.length === 0) return;
 
-      moreWrap.hidden = false;
+      moreWrap.classList.remove('hopk-tab-hidden');
       for (const item of overflowed) {
-        item.style.display = 'none';
+        item.classList.add('hopk-overflow-hidden');
         const label = (item.querySelector('.tb-label')?.textContent || item.title || '기능').trim();
         const cmd = item.dataset.cmd || item.querySelector<HTMLElement>('[data-cmd]')?.dataset.cmd;
         const menuItem = document.createElement('button');
@@ -280,7 +311,6 @@ export function initHopkUi(options: HopkUiOptions): void {
     };
 
     const setActiveTab = (tab: RibbonTab) => {
-      activeTab = tab;
       menuBar?.querySelectorAll<HTMLElement>('.menu-item[data-menu]').forEach((item) => {
         item.classList.toggle('hopk-tab-active', item.dataset.menu === tab);
       });
@@ -291,15 +321,16 @@ export function initHopkUi(options: HopkUiOptions): void {
           const tabs = (btn.dataset.hopkTabs || '').split(/\s+/);
           const show = tabs.includes(tab);
           btn.hidden = !show;
-          btn.style.display = show ? '' : 'none';
+          btn.classList.toggle('hopk-tab-hidden', !show);
+          btn.classList.remove('hopk-overflow-hidden');
           if (show) hasVisible = true;
         });
-        group.style.display = hasVisible ? '' : 'none';
+        group.classList.toggle('hopk-group-hidden', !hasVisible);
         group.classList.toggle('hopk-group-sep', hasVisible && visibleGroupCount > 0);
         if (hasVisible) visibleGroupCount += 1;
       });
       toolbar.querySelectorAll<HTMLElement>('.tb-sep').forEach((sep) => {
-        sep.style.display = 'none';
+        sep.classList.add('hopk-group-hidden');
       });
       requestAnimationFrame(updateRibbonOverflow);
     };
@@ -309,19 +340,15 @@ export function initHopkUi(options: HopkUiOptions): void {
       const tab = item.dataset.menu || '';
       if (!validTabs.has(tab)) return;
       const titleEl = item.querySelector<HTMLElement>('.menu-title');
-      if (titleEl && !titleEl.textContent?.includes('▾')) {
-        titleEl.textContent = `${titleEl.textContent?.trim() ?? ''} ▾`;
-      }
       titleEl?.addEventListener('mousedown', () => {
         setActiveTab(tab as RibbonTab);
       });
     });
 
-    setActiveTab(activeTab);
+    setActiveTab('edit');
     new ResizeObserver(() => updateRibbonOverflow()).observe(toolbar);
   }
 
-  // 4. 서식 줄 맨 앞에 빠른 실행 아이콘(새 문서·열기·저장·인쇄·되돌리기·다시 하기) 추가
   const styleBar = document.getElementById('style-bar');
   if (styleBar && !styleBar.querySelector('.hopk-quick-actions')) {
     const quickBar = document.createElement('div');
@@ -349,7 +376,6 @@ export function initHopkUi(options: HopkUiOptions): void {
     styleBar.prepend(quickBar);
   }
 
-  // 5. 아래 문서 탭 줄(#hopk-doc-tabs) 삽입
   const editorArea = document.getElementById('editor-area');
   const statusBar = document.getElementById('status-bar');
   if (editorArea && statusBar && !document.getElementById('hopk-doc-tabs')) {
@@ -382,7 +408,6 @@ export function initHopkUi(options: HopkUiOptions): void {
     editorArea.insertAdjacentElement('afterend', tabBar);
   }
 
-  // 6. 상태 줄 오른쪽에 확대 비율 슬라이더 추가
   const zoomOutBtn = document.getElementById('sb-zoom-out');
   if (zoomOutBtn && !document.getElementById('hopk-zoom-slider')) {
     const slider = document.createElement('input');
