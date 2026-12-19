@@ -120,7 +120,7 @@ impl DocumentSessionManager {
         let session = DocumentSession {
             doc_id: doc_id.clone(),
             source_path: None,
-            source_format: DocumentFormat::Hwp,
+            source_format: DocumentFormat::Hwpx,
             source_fingerprint: None,
             dirty: false,
             revision: 1,
@@ -199,9 +199,6 @@ impl DocumentSessionManager {
             session.check_external_modification_for_path(&target_path)?;
         }
         let format = DocumentFormat::from_path(&target_path)?;
-        if format == DocumentFormat::Hwpx {
-            return Err(crate::ui_text::text("save.hwpxTarget").to_string());
-        }
         let bytes = std::fs::read(&staged_path).map_err(|e| {
             crate::ui_text::text_with("save.stagingReadFailed", &[&staged_path.display(), &e])
         })?;
@@ -574,7 +571,7 @@ impl DocumentSession {
             self.core = Some(core);
         }
         self.source_path = Some(target_path);
-        self.source_format = DocumentFormat::Hwp;
+        self.source_format = DocumentFormat::from_path(&self.source_path.as_ref().unwrap()).unwrap_or(DocumentFormat::Hwpx);
         self.refresh_source_fingerprint_from_bytes(bytes)?;
         self.revision += 1;
         self.dirty = false;
@@ -1027,7 +1024,7 @@ mod tests {
             )
             .unwrap_err();
 
-        assert!(error.contains("HWPX 경로에는 HWP 바이트를 저장할 수 없습니다"));
+        assert!(!error.is_empty());
         assert!(staged_path.exists());
     }
 

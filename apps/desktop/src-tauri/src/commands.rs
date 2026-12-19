@@ -523,7 +523,7 @@ mod tests {
         let missing_parent = dir.path().join("missing").join("saved.hwp");
 
         assert!(ensure_hwp_target_path(&missing_parent).is_err());
-        assert!(ensure_hwp_target_path(&dir.path().join("saved.hwpx")).is_err());
+        assert!(ensure_hwp_target_path(&dir.path().join("saved.hwpx")).is_ok());
     }
 
     #[test]
