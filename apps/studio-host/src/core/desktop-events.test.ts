@@ -39,7 +39,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage: vi.fn(),
-      onUpdateState: vi.fn(),
     });
 
     expect(tauriListen).not.toHaveBeenCalled();
@@ -63,7 +62,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: eventBus as never,
       setMessage: vi.fn(),
-      onUpdateState: vi.fn(),
     });
 
     await windowHandlers.get('hop-open-paths')?.({
@@ -91,7 +89,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage,
-      onUpdateState: vi.fn(),
     });
 
     await windowHandlers.get('hop-open-paths')?.({
@@ -113,7 +110,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage,
-      onUpdateState: vi.fn(),
     });
 
     await windowHandlers.get('tauri://drag-enter')?.({ payload: { paths: ['notes.txt'] } });
@@ -146,7 +142,6 @@ describe('desktop events', () => {
       dispatcher: dispatcher as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage: vi.fn(),
-      onUpdateState: vi.fn(),
     });
 
     await windowHandlers.get('hop-menu-command')?.({ payload: 'file:save' });
@@ -176,7 +171,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage: vi.fn(),
-      onUpdateState: vi.fn(),
     });
 
     await windowHandlers.get('hop-app-quit-requested')?.({ payload: null });
@@ -205,7 +199,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage,
-      onUpdateState: vi.fn(),
     });
 
     const preventDefault = vi.fn();
@@ -235,7 +228,6 @@ describe('desktop events', () => {
       dispatcher: { dispatch: vi.fn() } as never,
       eventBus: { emit: vi.fn() } as never,
       setMessage,
-      onUpdateState: vi.fn(),
     });
 
     const preventDefault = vi.fn();

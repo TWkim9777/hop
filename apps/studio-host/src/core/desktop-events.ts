@@ -23,7 +23,6 @@ interface DesktopEventsOptions {
   dispatcher: CommandDispatcher;
   eventBus: EventBus;
   setMessage(message: string): void;
-  onUpdateState(state: DesktopUpdateState): void;
 }
 
 interface CloseRequestEvent {
@@ -46,10 +45,6 @@ export async function setupDesktopEvents({
   await listen('hop-job-progress', (event) => {
     const payload = event.payload as { message?: string };
     if (payload?.message) setMessage(payload.message);
-  });
-
-  await listen('hop-update-state', (event) => {
-    onUpdateState(event.payload as DesktopUpdateState);
   });
 
   await currentWindow.listen('hop-menu-command', (event) => {
