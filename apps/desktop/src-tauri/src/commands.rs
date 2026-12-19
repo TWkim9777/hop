@@ -381,10 +381,7 @@ fn ensure_document_open_path(path: &Path) -> Result<(), String> {
 
 fn ensure_hwp_target_path(path: &Path) -> Result<(), String> {
     ensure_target_parent(path, crate::ui_text::text("path.saveContext"))?;
-    let format = DocumentFormat::from_path(path)?;
-    if format == DocumentFormat::Hwpx {
-        return Err(crate::ui_text::text("save.hwpxTarget").to_string());
-    }
+    DocumentFormat::from_path(path)?;
     Ok(())
 }
 
