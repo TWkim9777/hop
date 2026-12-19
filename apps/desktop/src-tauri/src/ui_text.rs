@@ -138,18 +138,6 @@ const MESSAGES: &[(&str, &str, &str)] = &[
     ("font.readFailed", "로컬 폰트 파일을 읽을 수 없습니다: {} ({})", "Cannot read the local font file: {} ({})"),
     ("quit.lockFailed", "앱 종료 상태 잠금 실패", "Could not lock the quit state"),
     ("quit.emitFailed", "앱 종료 이벤트 전송 실패 ({}): {}", "Failed to send the quit event ({}): {}"),
-    ("update.notReady", "새 업데이트가 준비되지 않았습니다.", "No new update is ready."),
-    ("update.alreadyPreparing", "업데이트를 이미 준비하고 있습니다.", "The update is already being prepared."),
-    ("update.alreadyReady", "업데이트가 이미 준비되었습니다. 다시 시작해서 적용하세요.", "The update is ready. Restart HOP to apply it."),
-    ("update.needsRecheck", "업데이트 준비 정보가 없어 다시 확인이 필요합니다.", "Update information is missing. Check for updates again."),
-    ("update.lockFailed", "업데이트 상태 잠금 실패", "Could not lock the update state"),
-    ("update.unsavedChanges", "저장되지 않은 변경사항이 있어 지금은 업데이트할 수 없습니다. 저장 후 다시 시도하세요.", "There are unsaved changes, so the update cannot start now. Save and try again."),
-    ("update.releaseOnly", "업데이트 설치는 릴리즈 빌드에서만 사용할 수 있습니다.", "Installing updates is only available in release builds."),
-    ("update.downloadFailed", "업데이트 다운로드에 실패했습니다. 네트워크를 확인하고 다시 시도하세요.", "Downloading the update failed. Check your network and try again."),
-    ("update.deferredUnsaved", "업데이트를 준비하는 동안 저장되지 않은 변경사항이 생겨 적용을 보류했습니다. 저장 후 다시 시도하세요.", "Unsaved changes appeared while the update was being prepared, so it is on hold. Save and try again."),
-    ("update.installFailed", "업데이트 설치에 실패했습니다. 다시 시도하세요.", "Installing the update failed. Try again."),
-    ("update.notReadyToApply", "적용할 업데이트가 아직 준비되지 않았습니다.", "The update is not ready to apply yet."),
-    ("update.restartBlocked", "저장되지 않은 변경사항이 있어 다시 시작할 수 없습니다. 저장 후 다시 시도하세요.", "There are unsaved changes, so HOP cannot restart. Save and try again."),
 ];
 
 #[cfg(test)]

@@ -13,8 +13,6 @@ mod pending_open;
 mod recent_documents;
 mod state;
 mod ui_text;
-#[cfg(any(target_os = "macos", windows, target_os = "linux"))]
-mod updates;
 mod web_links;
 mod windows;
 
@@ -35,7 +33,6 @@ use commands::{
     take_pending_open_paths,
 };
 use state::AppState;
-use updates::{get_update_state, restart_to_apply_update, start_update_install};
 
 pub fn run() {
     #[cfg(target_os = "linux")]
@@ -63,8 +60,6 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("main") {
                 windows::configure_editor_webview(app.handle(), &window);
             }
-            #[cfg(any(target_os = "macos", windows, target_os = "linux"))]
-            updates::install_startup_update_check(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -97,9 +92,6 @@ pub fn run() {
             record_recent_document,
             note_finder_recent_document,
             render_document_preview,
-            get_update_state,
-            start_update_install,
-            restart_to_apply_update,
             init_ui_locale,
         ])
         .build(tauri::generate_context!())

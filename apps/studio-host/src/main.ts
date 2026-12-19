@@ -26,7 +26,6 @@ import { initToolbarLabels } from './host/toolbar-labels';
 import { initLanguageMenu } from './host/language';
 import { confirmSaveBeforeReplacingDocument } from '@/upstream/commands';
 import { enhanceCustomSelects } from '@/ui/custom-select';
-import { UpdateNotice, type UpdateNoticeActions } from '@/ui/update-notice';
 import { HomeScreen } from '@/ui/home-screen';
 import type { DesktopBridgeApi } from '@/core/tauri-bridge';
 import { createCommandRuntime } from './host/command-runtime';
@@ -217,18 +216,12 @@ async function initialize(): Promise<void> {
     });
     setupEventListeners();
     setupGlobalShortcuts();
-    const updateNotice = tauriRuntime
-      ? new UpdateNotice(updateNoticeActions(wasm))
-      : null;
-    void setupDesktopEvents({
+        void setupDesktopEvents({
       bridge: wasm,
       dispatcher,
       eventBus,
       setMessage: (message) => {
         sbMessage().textContent = message;
-      },
-      onUpdateState: (state) => {
-        updateNotice?.setState(state);
       },
     }).catch((error) => {
       console.error('[main] desktop event setup failed:', error);
@@ -247,20 +240,6 @@ async function initialize(): Promise<void> {
   }
 }
 
-function updateNoticeActions(bridge: unknown): UpdateNoticeActions {
-  const desktop = bridge as Partial<
-    Pick<DesktopBridgeApi, 'startUpdateInstall' | 'restartToApplyUpdate'>
-  >;
-
-  return {
-    startUpdateInstall: desktop.startUpdateInstall
-      ? () => desktop.startUpdateInstall!()
-      : undefined,
-    restartToApplyUpdate: desktop.restartToApplyUpdate
-      ? () => desktop.restartToApplyUpdate!()
-      : undefined,
-  };
-}
 
 /**
  * 전역 단축키 핸들러 — InputHandler.active 여부와 무관하게 동작해야 하는 단축키.

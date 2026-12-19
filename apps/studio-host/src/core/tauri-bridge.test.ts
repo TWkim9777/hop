@@ -429,26 +429,11 @@ describe('TauriBridge', () => {
     expect(setTitleMock).toHaveBeenLastCalledWith(document.title);
   });
 
-  it('proxies updater commands through the Tauri bridge', async () => {
+  it('proxies cancelAppQuit through the Tauri bridge', async () => {
     const bridge = new TauriBridge();
-    invokeMock
-      .mockResolvedValueOnce({ status: 'available', version: '0.1.3' })
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValueOnce(undefined);
-
-    await expect(bridge.getUpdateState()).resolves.toEqual({
-      status: 'available',
-      version: '0.1.3',
-    });
-    await expect(bridge.startUpdateInstall()).resolves.toBeUndefined();
-    await expect(bridge.restartToApplyUpdate()).resolves.toBeUndefined();
+    invokeMock.mockResolvedValueOnce(undefined);
     await expect(bridge.cancelAppQuit()).resolves.toBeUndefined();
-
-    expect(invokeMock).toHaveBeenNthCalledWith(1, 'get_update_state', {});
-    expect(invokeMock).toHaveBeenNthCalledWith(2, 'start_update_install', {});
-    expect(invokeMock).toHaveBeenNthCalledWith(3, 'restart_to_apply_update', {});
-    expect(invokeMock).toHaveBeenNthCalledWith(4, 'cancel_app_quit', {});
+    expect(invokeMock).toHaveBeenNthCalledWith(1, 'cancel_app_quit', {});
   });
 
   it('proxies recent document commands through the Tauri bridge', async () => {

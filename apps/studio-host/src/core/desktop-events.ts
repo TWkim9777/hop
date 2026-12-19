@@ -2,7 +2,7 @@ import type { CommandDispatcher } from '@/upstream/commands';
 import type { EventBus } from '@/upstream/core';
 import { isTauriRuntime } from '@/core/bridge-factory';
 import { findLatestSupportedDocumentPath, hasSupportedDocumentPath } from '@/core/document-files';
-import type { DesktopBridgeApi, DesktopLoadPayload, DesktopUpdateState } from './tauri-bridge';
+import type { DesktopBridgeApi, DesktopLoadPayload } from './tauri-bridge';
 import { t } from '../hop-i18n';
 
 type DesktopRuntimeBridge = Partial<
@@ -15,7 +15,6 @@ type DesktopRuntimeBridge = Partial<
     | 'destroyCurrentWindow'
     | 'cancelAppQuit'
     | 'hasUnsavedChanges'
-    | 'getUpdateState'
   >
 >;
 
@@ -36,7 +35,6 @@ export async function setupDesktopEvents({
   dispatcher,
   eventBus,
   setMessage,
-  onUpdateState,
 }: DesktopEventsOptions): Promise<void> {
   if (!isTauriRuntime()) return;
 
@@ -101,13 +99,6 @@ export async function setupDesktopEvents({
     setMessage,
   });
 
-  if (desktop.getUpdateState) {
-    try {
-      onUpdateState(await desktop.getUpdateState());
-    } catch (error) {
-      console.warn('[desktop-events] updater state hydrate failed:', error);
-    }
-  }
 }
 
 export async function createDesktopDocument(bridge: unknown): Promise<DesktopLoadPayload | null> {

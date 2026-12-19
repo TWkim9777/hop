@@ -73,7 +73,7 @@ function applyUiScale(scale: UiScale): void {
 }
 
 function applyDuotoneIcons(root: ParentNode): void {
-  root.querySelectorAll<HTMLElement>('.tb-sprite').forEach((el) => {
+  root.querySelectorAll<HTMLElement>('.tb-sprite, .md-icon').forEach((el) => {
     for (const key of Object.keys(DUOTONE_ICONS)) {
       if (el.classList.contains(key)) {
         el.classList.add('hopk-duotone');
@@ -213,7 +213,7 @@ export function initHopkUi(options: HopkUiOptions): void {
       }
     });
 
-    applyDuotoneIcons(toolbar);
+    applyDuotoneIcons(document);
 
     // 좁은 창용 '더 보기' 버튼
     const moreWrap = document.createElement('div');

@@ -450,3 +450,47 @@
   box-sizing: border-box;
   vertical-align: middle;
 }
+
+/* === HOP-K 드롭다운 20px 아이콘 열 고정 === */
+#menu-bar .menu-dropdown .md-item,
+#menu-bar .menu-dropdown .md-sub {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) auto !important;
+  column-gap: 8px !important;
+  align-items: center !important;
+  padding-left: 8px !important;
+  padding-right: 12px !important;
+  position: relative;
+}
+#menu-bar .menu-dropdown .md-icon {
+  grid-column: 1 !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden;
+}
+#menu-bar .menu-dropdown .md-icon svg,
+#menu-bar .menu-dropdown .md-icon img {
+  width: 16px !important;
+  height: 16px !important;
+  position: static !important;
+}
+#menu-bar .menu-dropdown .md-label {
+  grid-column: 2 !important;
+  margin: 0 !important;
+  padding-left: 0 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+#menu-bar .menu-dropdown .md-shortcut,
+#menu-bar .menu-dropdown .md-arrow {
+  grid-column: 3 !important;
+  justify-self: end !important;
+  margin-left: 12px !important;
+}

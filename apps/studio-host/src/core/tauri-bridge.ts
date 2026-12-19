@@ -31,28 +31,6 @@ interface ExternalModificationStatus {
   reason?: string | null;
 }
 
-export type DesktopUpdateState =
-  | { status: 'idle' }
-  | {
-      status: 'available';
-      version: string;
-    }
-  | {
-      status: 'downloading';
-      version: string;
-      downloadedBytes: number;
-      totalBytes?: number | null;
-    }
-  | {
-      status: 'ready';
-      version: string;
-    }
-  | {
-      status: 'error';
-      version: string;
-      message: string;
-    };
-
 export interface DesktopSaveResult {
   docId: string;
   sourcePath?: string | null;
@@ -88,9 +66,6 @@ export interface DesktopBridgeApi {
   listRecentDocuments(): Promise<RecentDocument[]>;
   clearRecentDocuments(): Promise<void>;
   renderDocumentPreview(path: string): Promise<string>;
-  getUpdateState(): Promise<DesktopUpdateState>;
-  startUpdateInstall(): Promise<void>;
-  restartToApplyUpdate(): Promise<void>;
   hasUnsavedChanges(): boolean;
   markDocumentDirty(): void;
   confirmWindowClose(): Promise<boolean>;
@@ -285,17 +260,8 @@ export class TauriBridge extends WasmBridge implements DesktopBridgeApi {
     return this.invoke<string>('render_document_preview', { path });
   }
 
-  async getUpdateState(): Promise<DesktopUpdateState> {
-    return this.invoke<DesktopUpdateState>('get_update_state');
-  }
 
-  async startUpdateInstall(): Promise<void> {
-    await this.invoke<void>('start_update_install');
-  }
 
-  async restartToApplyUpdate(): Promise<void> {
-    await this.invoke<void>('restart_to_apply_update');
-  }
 
   hasUnsavedChanges(): boolean {
     return Boolean(this.docId && this.dirty);
