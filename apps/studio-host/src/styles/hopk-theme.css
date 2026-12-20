@@ -553,3 +553,23 @@
   justify-self: end !important;
   white-space: nowrap !important;
 }
+
+
+/* === HOP-K HWP2024 RIBBON TONE === */
+#icon-toolbar {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+}
+#icon-toolbar .tb-group.hopk-group-sep {
+  border-left: 1px solid #e5e7eb !important;
+  margin-left: 6px !important;
+  padding-left: 6px !important;
+}
+#icon-toolbar .tb-label {
+  color: #374151 !important;
+  font-weight: 400 !important;
+}
+.hopk-quick-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+}

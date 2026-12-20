@@ -2007,7 +2007,7 @@ dependencies = [
 
 [[package]]
 name = "hop-desktop"
-version = "0.5.11"
+version = "0.5.12"
 dependencies = [
  "hop-rhwp-adapter",
  "objc2-app-kit",
