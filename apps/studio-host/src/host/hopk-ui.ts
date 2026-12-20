@@ -16,7 +16,7 @@ type UiScale = 1.0 | 1.15 | 1.25 | 1.5;
 type RibbonTab = 'edit' | 'view' | 'insert' | 'format' | 'page' | 'table' | 'tool';
 
 const UI_SCALE_STORAGE_KEY = 'hopk.ui-scale';
-const DEFAULT_UI_SCALE: UiScale = 1.25;
+const DEFAULT_UI_SCALE: UiScale = 1.15;
 
 const HIDDEN_COMMANDS = new Set([
   'format:level-increase',
@@ -24,43 +24,43 @@ const HIDDEN_COMMANDS = new Set([
   'format:object-properties',
 ]);
 
-// 한글 2024 톤앤매너 참고 자체 제작 벡터 아이콘 (진회색 1.35px 라인 베이스 + 절제된 포인트 컬러, 원본 이미지 미복사)
+// 한글 2024 톤 정밀 리디자인 벡터 아이콘 (24x24 균일 그리드, 1.45px 슬레이트 라인 + 절제된 포인트)
 const DUOTONE_ICONS: Record<string, string> = {
-  'icon-new-doc': '<svg viewBox="0 0 24 24" fill="none"><path d="M6 3.5h8l4 4V20.5H6V3.5z" fill="#FFFFFF" stroke="#525866" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 3.5v4h4" stroke="#525866" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-  'icon-open': '<svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h5.5l1.8 2H20v10.5H3.5V6.5z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.35" stroke-linejoin="round"/><path d="M3.5 10h16.5" stroke="#F59E0B" stroke-width="1.2"/></svg>',
-  'icon-save': '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="1.5" stroke="#525866" stroke-width="1.4"/><path d="M7.5 4v5.5h9V4" stroke="#525866" stroke-width="1.3"/><rect x="7.5" y="13.5" width="9" height="6.5" stroke="#525866" stroke-width="1.3"/></svg>',
-  'icon-print': '<svg viewBox="0 0 24 24" fill="none"><path d="M7 8V4h10v4" stroke="#525866" stroke-width="1.35"/><rect x="4" y="8" width="16" height="8" rx="1.2" fill="#F8FAFC" stroke="#525866" stroke-width="1.4"/><rect x="7" y="13.5" width="10" height="6.5" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><circle cx="17" cy="11" r="0.9" fill="#2563EB"/></svg>',
-  'icon-undo': '<svg viewBox="0 0 24 24" fill="none"><path d="M9 7.5L4.5 12 9 16.5" stroke="#525866" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12h9.5a4.5 4.5 0 0 1 0 9H12" stroke="#525866" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  'icon-redo': '<svg viewBox="0 0 24 24" fill="none"><path d="M15 7.5L19.5 12 15 16.5" stroke="#525866" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 12H9.5a4.5 4.5 0 0 0 0 9H12" stroke="#525866" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  'icon-cut': '<svg viewBox="0 0 24 24" fill="none"><circle cx="7.5" cy="17.5" r="2.6" stroke="#6B7280" stroke-width="1.35"/><circle cx="16.5" cy="17.5" r="2.6" stroke="#6B7280" stroke-width="1.35"/><path d="M9.4 15.5L17.5 5M14.6 15.5L6.5 5" stroke="#525866" stroke-width="1.4" stroke-linecap="round"/></svg>',
-  'icon-copy': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4" width="10.5" height="13.5" rx="1" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.3"/><rect x="9" y="7" width="10.5" height="13.5" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><path d="M11.5 11h5.5M11.5 14h5.5M11.5 17h3.5" stroke="#9CA3AF" stroke-width="1.2" stroke-linecap="round"/></svg>',
-  'icon-paste': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="11.5" height="15" rx="1.2" fill="#FDE68A" stroke="#D97706" stroke-width="1.3"/><path d="M8 3.5h4.5v2.2H8z" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/><rect x="10" y="8.5" width="9.5" height="12" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.3"/><path d="M12.2 12h5M12.2 15h5M12.2 18h3" stroke="#9CA3AF" stroke-width="1.15" stroke-linecap="round"/></svg>',
-  'icon-format-copy': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="3.5" width="11" height="14" rx="1" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.3"/><path d="M7 7.5h6M7 10.5h6M7 13.5h4" stroke="#9CA3AF" stroke-width="1.2" stroke-linecap="round"/><path d="M16.8 11.2l2.5 2.5-5.3 5.3-2.8.3.3-2.8 5.3-5.3z" fill="#2563EB" stroke="#1D4ED8" stroke-width="1.1" stroke-linejoin="round"/></svg>',
-  'icon-delete': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="5" width="15" height="9" rx="1" stroke="#6B7280" stroke-width="1.3" stroke-dasharray="2 1.5"/><path d="M9.5 15.5l5 5M14.5 15.5l-5 5" stroke="#DC2626" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  'icon-select-all': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="13" height="13" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="2.2 1.8"/><path d="M14.5 14.5l5 2-2.2.9-.9 2.2-1.9-5.1z" fill="#374151" stroke="#374151" stroke-width="0.9" stroke-linejoin="round"/></svg>',
-  'icon-char-shape': '<svg viewBox="0 0 24 24" fill="none"><text x="2.5" y="13.5" fill="#374151" font-size="11.5" font-weight="600" font-family="Pretendard, sans-serif">가</text><text x="10.5" y="20.5" fill="#2563EB" font-size="12" font-weight="700" font-family="Pretendard, sans-serif">가</text></svg>',
-  'icon-para-shape': '<svg viewBox="0 0 24 24" fill="none"><path d="M4 6h15M4 10h15M4 14h10M4 18h9" stroke="#6B7280" stroke-width="1.4" stroke-linecap="round"/><path d="M14.5 16.5l2.2 2.2 4.3-4.5" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  'icon-table': '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><rect x="3.5" y="4.5" width="17" height="4.2" fill="#93C5FD" stroke="#2563EB" stroke-width="1.2"/><path d="M3.5 14h17M9.2 8.7v10.8M14.8 8.7v10.8" stroke="#6B7280" stroke-width="1.2"/></svg>',
-  'icon-shape': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="9.5" height="9.5" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.3"/><circle cx="14.5" cy="14.5" r="5" fill="#FFFFFF" stroke="#525866" stroke-width="1.3"/><path d="M14.5 10.5l4.2 7.2h-8.4l4.2-7.2z" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3" stroke-linejoin="round"/></svg>',
-  'icon-textbox': '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><text x="7.5" y="16" fill="#374151" font-size="10.5" font-weight="600" font-family="Pretendard, sans-serif">가</text></svg>',
-  'icon-image': '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="1" fill="#E0F2FE" stroke="#525866" stroke-width="1.35"/><circle cx="8.2" cy="9" r="1.7" fill="#FACC15"/><path d="M4.2 18.8l5.3-5.2 3.8 3.5 2.7-2.4 3.8 4.1H4.2z" fill="#86EFAC" stroke="#16A34A" stroke-width="1.1" stroke-linejoin="round"/></svg>',
-  'icon-find': '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="9" width="6.2" height="9.5" rx="2" fill="#F3F4F6" stroke="#525866" stroke-width="1.35"/><rect x="13.8" y="9" width="6.2" height="9.5" rx="2" fill="#F3F4F6" stroke="#525866" stroke-width="1.35"/><path d="M10.2 12h3.6M6 9V6.5h3V9M15 9V6.5h3V9" stroke="#525866" stroke-width="1.35" stroke-linejoin="round"/></svg>',
-  'icon-find-replace': '<svg viewBox="0 0 24 24" fill="none"><text x="3.5" y="11" fill="#374151" font-size="8.5" font-weight="700" font-family="Pretendard, sans-serif">가</text><text x="13" y="19.5" fill="#2563EB" font-size="8.5" font-weight="700" font-family="Pretendard, sans-serif">수</text><path d="M12.5 6.5h5.5l-2-2M11.5 17.5H6l2 2" stroke="#525866" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  'icon-zoom-menu-in': '<svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.8" stroke="#525866" stroke-width="1.4"/><path d="M10.5 8v5M8 10.5h5M15 15l4.5 4.5" stroke="#525866" stroke-width="1.4" stroke-linecap="round"/></svg>',
-  'icon-zoom-menu-out': '<svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.8" stroke="#525866" stroke-width="1.4"/><path d="M8 10.5h5M15 15l4.5 4.5" stroke="#525866" stroke-width="1.4" stroke-linecap="round"/></svg>',
-  'icon-page-setup': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><path d="M8 3.5v17M16 3.5v17M5 7h14M5 17h14" stroke="#EF4444" stroke-width="1" stroke-dasharray="1.8 1.5"/></svg>',
-  'icon-header': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><rect x="7" y="5.5" width="10" height="3.2" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.1"/><path d="M7.5 12h9M7.5 15h9" stroke="#9CA3AF" stroke-width="1.2" stroke-linecap="round"/></svg>',
-  'icon-footer': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><path d="M7.5 8h9M7.5 11h9" stroke="#9CA3AF" stroke-width="1.2" stroke-linecap="round"/><rect x="7" y="15.2" width="10" height="3.2" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.1"/></svg>',
-  'icon-footnote': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><path d="M7.5 15.5h9" stroke="#525866" stroke-width="1.2"/><text x="8.2" y="13" fill="#2563EB" font-size="8.5" font-weight="700">1)</text></svg>',
-  'icon-endnote': '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="1" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><text x="8.2" y="14.5" fill="#525866" font-size="8.5" font-weight="700">i)</text></svg>',
-  'icon-symbols': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5" fill="#FFFFFF" stroke="#525866" stroke-width="1.35"/><text x="7.5" y="16" fill="#374151" font-size="11" font-weight="600">※</text></svg>',
-  'icon-hyperlink': '<svg viewBox="0 0 24 24" fill="none"><path d="M9.5 14.5l5-5" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round"/><path d="M10.5 16.5l-1.6 1.6a3.5 3.5 0 0 1-5-5l1.6-1.6M13.5 7.5l1.6-1.6a3.5 3.5 0 0 1 5 5l-1.6 1.6" stroke="#525866" stroke-width="1.4" stroke-linecap="round"/></svg>',
-  'icon-obj-props': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="5.5" width="15" height="13" rx="1.5" stroke="#525866" stroke-width="1.35"/><circle cx="12" cy="12" r="2.6" stroke="#2563EB" stroke-width="1.35"/></svg>',
-  'icon-ctrl-mark': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.3"/><text x="8" y="16" fill="#2563EB" font-size="11" font-weight="700">¶</text></svg>',
-  'icon-para-mark': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.3"/><text x="7.5" y="16" fill="#525866" font-size="11" font-weight="700">↵</text></svg>',
-  'icon-grid': '<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="15" height="15" stroke="#6B7280" stroke-width="1.3"/><path d="M9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15" stroke="#9CA3AF" stroke-width="1.1"/></svg>',
-  'icon-options': '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6.5" stroke="#525866" stroke-width="1.4"/><circle cx="12" cy="12" r="2.4" stroke="#2563EB" stroke-width="1.4"/></svg>',
-  'icon-help': '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#525866" stroke-width="1.4"/><path d="M12 11v5" stroke="#525866" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="8.2" r="1" fill="#2563EB"/></svg>',
+  'icon-new-doc': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h7.5L18 8v12.5H6V3.5z" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M13.5 3.5V8H18" stroke="#3F4652" stroke-width="1.45"/></svg>',
+  'icon-open': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5h5.2l1.8 2h10v10H3.5v-12z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.45"/><path d="M3.5 10.5h17" stroke="#F59E0B" stroke-width="1.2"/></svg>',
+  'icon-save': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5V4z" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M8 4v5h7V4" stroke="#3F4652" stroke-width="1.35"/><rect x="8" y="13.5" width="8" height="6.5" rx="0.5" fill="#EFF6FF" stroke="#1D70F5" stroke-width="1.35"/></svg>',
+  'icon-print': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4" stroke="#3F4652" stroke-width="1.45"/><rect x="3.5" y="8" width="17" height="8" rx="1.5" fill="#F8FAFC" stroke="#3F4652" stroke-width="1.45"/><rect x="7" y="13.5" width="10" height="6.5" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><circle cx="17" cy="11" r="1" fill="#1D70F5"/></svg>',
+  'icon-undo': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16" stroke="#3F4652" stroke-width="1.6"/><path d="M5 11.5h9.5a4.5 4.5 0 0 1 0 9H11" stroke="#3F4652" stroke-width="1.6"/></svg>',
+  'icon-redo': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l4.5 4.5L15 16" stroke="#3F4652" stroke-width="1.6"/><path d="M19 11.5H9.5a4.5 4.5 0 0 0 0 9H13" stroke="#3F4652" stroke-width="1.6"/></svg>',
+  'icon-cut': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="17.5" r="2.6" stroke="#3F4652" stroke-width="1.45"/><circle cx="16.8" cy="17.5" r="2.6" stroke="#3F4652" stroke-width="1.45"/><path d="M9.1 15.5L17.2 4.8M14.9 15.5L6.8 4.8" stroke="#3F4652" stroke-width="1.5"/></svg>',
+  'icon-copy': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="10.5" height="13.5" rx="1.2" fill="#F9FAFB" stroke="#6B7280" stroke-width="1.35"/><rect x="9" y="7" width="10.5" height="13.5" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M11.8 11h5M11.8 14h5M11.8 17h3.2" stroke="#9CA3AF" stroke-width="1.3"/></svg>',
+  'icon-paste': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="11" height="14.5" rx="1.5" fill="#FDE68A" stroke="#D97706" stroke-width="1.4"/><path d="M8 3.5h4v2.2H8z" fill="#FFFFFF" stroke="#D97706" stroke-width="1.3"/><rect x="10" y="8.5" width="9.5" height="12" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M12.5 12h4.5M12.5 15h4.5M12.5 18h2.8" stroke="#9CA3AF" stroke-width="1.25"/></svg>',
+  'icon-format-copy': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="11" height="14" rx="1.2" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.35"/><path d="M7.2 7.5h5.6M7.2 10.5h5.6M7.2 13.5h3.5" stroke="#9CA3AF" stroke-width="1.3"/><path d="M17 11l2.5 2.5-5.5 5.5-2.8.4.4-2.8L17 11z" fill="#DBEAFE" stroke="#1D70F5" stroke-width="1.35"/></svg>',
+  'icon-delete': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 4h5M7 7l.8 12.5h8.4L17 7" stroke="#3F4652" stroke-width="1.45"/><path d="M10.5 11v5M13.5 11v5" stroke="#EF4444" stroke-width="1.4"/></svg>',
+  'icon-select-all': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="13" height="13" rx="1" stroke="#1D70F5" stroke-width="1.4" stroke-dasharray="2.5 2"/><path d="M14.5 14.5l5 2-2.2.9-.9 2.2-1.9-5.1z" fill="#3F4652" stroke="#3F4652" stroke-width="1"/></svg>',
+  'icon-char-shape': '<svg viewBox="0 0 24 24" fill="none"><text x="2.5" y="13.5" fill="#3F4652" font-size="11.5" font-weight="600" font-family="Malgun Gothic, sans-serif">가</text><text x="10.5" y="20.5" fill="#1D70F5" font-size="12" font-weight="700" font-family="Malgun Gothic, sans-serif">가</text></svg>',
+  'icon-para-shape': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h15.5M4 10h15.5M4 14h10M4 18h8.5" stroke="#4B5563" stroke-width="1.45"/><path d="M14.5 16.5l2.2 2.2 4.3-4.5" stroke="#1D70F5" stroke-width="1.75"/></svg>',
+  'icon-table': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M3.5 5.7c0-.7.5-1.2 1.2-1.2h14.6c.7 0 1.2.5 1.2 1.2V9h-17V5.7z" fill="#DBEAFE" stroke="#1D70F5" stroke-width="1.3"/><path d="M3.5 14.2h17M9.2 9v10.5M14.8 9v10.5" stroke="#6B7280" stroke-width="1.25"/></svg>',
+  'icon-shape': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="9.5" height="9.5" rx="1" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.35"/><circle cx="14.8" cy="14.2" r="4.8" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.4"/><path d="M14.5 10.5l4.2 7.2h-8.4l4.2-7.2z" fill="#DBEAFE" stroke="#1D70F5" stroke-width="1.35"/></svg>',
+  'icon-textbox': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><text x="7.5" y="16" fill="#3F4652" font-size="10.5" font-weight="600" font-family="Malgun Gothic, sans-serif">가</text></svg>',
+  'icon-image': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" fill="#EFF6FF" stroke="#3F4652" stroke-width="1.45"/><circle cx="8.5" cy="9.2" r="1.6" fill="#F59E0B"/><path d="M4.2 18.8l5.2-5 3.6 3.4 2.6-2.4 4.2 4H4.2z" fill="#BBF7D0" stroke="#16A34A" stroke-width="1.2"/></svg>',
+  'icon-find': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6" fill="#F9FAFB" stroke="#3F4652" stroke-width="1.5"/><path d="M15.4 15.4L20 20" stroke="#1D70F5" stroke-width="1.8"/></svg>',
+  'icon-find-replace': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><text x="3.5" y="11" fill="#3F4652" font-size="8.8" font-weight="700" font-family="Malgun Gothic, sans-serif">가</text><text x="13.2" y="19.5" fill="#1D70F5" font-size="8.8" font-weight="700" font-family="Malgun Gothic, sans-serif">나</text><path d="M12.5 6.5h5.5l-2-2M11.5 17.5H6l2 2" stroke="#3F4652" stroke-width="1.45"/></svg>',
+  'icon-zoom-menu-in': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.8" stroke="#3F4652" stroke-width="1.45"/><path d="M10.5 8v5M8 10.5h5M15 15l4.5 4.5" stroke="#3F4652" stroke-width="1.45"/></svg>',
+  'icon-zoom-menu-out': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.8" stroke="#3F4652" stroke-width="1.45"/><path d="M8 10.5h5M15 15l4.5 4.5" stroke="#3F4652" stroke-width="1.45"/></svg>',
+  'icon-page-setup': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M8 3.5v17M16 3.5v17M5 7h14M5 17h14" stroke="#EF4444" stroke-width="1.05" stroke-dasharray="1.8 1.5"/></svg>',
+  'icon-header': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><rect x="7" y="5.5" width="10" height="3.2" fill="#DBEAFE" stroke="#1D70F5" stroke-width="1.15"/><path d="M7.5 12h9M7.5 15h9" stroke="#9CA3AF" stroke-width="1.25"/></svg>',
+  'icon-footer': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M7.5 8h9M7.5 11h9" stroke="#9CA3AF" stroke-width="1.25"/><rect x="7" y="15.2" width="10" height="3.2" fill="#DBEAFE" stroke="#1D70F5" stroke-width="1.15"/></svg>',
+  'icon-footnote': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><path d="M7.5 15.5h9" stroke="#3F4652" stroke-width="1.25"/><text x="8.2" y="13" fill="#1D70F5" font-size="8.5" font-weight="700">1)</text></svg>',
+  'icon-endnote': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="1.2" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><text x="8.2" y="14.5" fill="#3F4652" font-size="8.5" font-weight="700">i)</text></svg>',
+  'icon-symbols': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5" fill="#FFFFFF" stroke="#3F4652" stroke-width="1.45"/><text x="7.5" y="16" fill="#3F4652" font-size="11" font-weight="600">※</text></svg>',
+  'icon-hyperlink': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5l5-5" stroke="#1D70F5" stroke-width="1.6"/><path d="M10.5 16.5l-1.6 1.6a3.5 3.5 0 0 1-5-5l1.6-1.6M13.5 7.5l1.6-1.6a3.5 3.5 0 0 1 5 5l-1.6 1.6" stroke="#3F4652" stroke-width="1.45"/></svg>',
+  'icon-obj-props': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5.5" width="15" height="13" rx="1.5" stroke="#3F4652" stroke-width="1.45"/><circle cx="12" cy="12" r="2.6" stroke="#1D70F5" stroke-width="1.4"/></svg>',
+  'icon-ctrl-mark': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.35"/><text x="8" y="16" fill="#1D70F5" font-size="11" font-weight="700">¶</text></svg>',
+  'icon-para-mark': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="1.5" fill="#FFFFFF" stroke="#6B7280" stroke-width="1.35"/><text x="7.5" y="16" fill="#3F4652" font-size="11" font-weight="700">↵</text></svg>',
+  'icon-grid': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" stroke="#6B7280" stroke-width="1.35"/><path d="M9.5 4.5v15M14.5 4.5v15M4.5 9.5h15M4.5 14.5h15" stroke="#9CA3AF" stroke-width="1.15"/></svg>',
+  'icon-options': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5" stroke="#3F4652" stroke-width="1.45"/><circle cx="12" cy="12" r="2.4" stroke="#1D70F5" stroke-width="1.45"/></svg>',
+  'icon-help': '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5" stroke="#3F4652" stroke-width="1.45"/><path d="M12 11v5" stroke="#3F4652" stroke-width="1.6"/><circle cx="12" cy="8.2" r="1" fill="#1D70F5"/></svg>',
 };
 
 function loadUiScale(): UiScale {
@@ -108,6 +108,27 @@ function ensureMenuCarets(menuBar: HTMLElement | null): void {
   });
 }
 
+function bindClipboardButtons(dispatcher: HopkDispatcher): void {
+  const clipCmds = new Set(['edit:cut', 'edit:copy', 'edit:paste']);
+  document.querySelectorAll<HTMLElement>('[data-cmd]').forEach((el) => {
+    const cmd = el.dataset.cmd || '';
+    if (!clipCmds.has(cmd) || el.dataset.hopkClipBound === '1') return;
+    el.dataset.hopkClipBound = '1';
+    el.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+    });
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        dispatcher.dispatch(cmd, { anchorEl: el });
+      } catch {
+        // fallback below
+      }
+    });
+  });
+}
+
 export function initHopkUi(options: HopkUiOptions): void {
   if (typeof document === 'undefined') return;
   const { dispatcher, eventBus, setZoom } = options;
@@ -118,6 +139,7 @@ export function initHopkUi(options: HopkUiOptions): void {
   const menuBar = document.getElementById('menu-bar');
   ensureMenuCarets(menuBar);
   applyDuotoneIcons(document);
+  bindClipboardButtons(dispatcher);
 
   if (menuBar && !menuBar.querySelector('.hopk-menubar-right')) {
     const rightWrap = document.createElement('div');
@@ -246,6 +268,7 @@ export function initHopkUi(options: HopkUiOptions): void {
     });
 
     applyDuotoneIcons(document);
+    bindClipboardButtons(dispatcher);
     eventBus.on('command-state-changed', () => {
       applyDuotoneIcons(document);
       ensureMenuCarets(menuBar);
